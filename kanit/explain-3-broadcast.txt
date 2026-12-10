@@ -1,0 +1,92 @@
+== Physical Plan ==
+AdaptiveSparkPlan (15)
++- HashAggregate (14)
+   +- Exchange (13)
+      +- HashAggregate (12)
+         +- Project (11)
+            +- BroadcastHashJoin Inner BuildRight (10)
+               :- Filter (6)
+               :  +- InMemoryTableScan (1)
+               :        +- InMemoryRelation (2)
+               :              +- * Project (5)
+               :                 +- * ColumnarToRow (4)
+               :                    +- Scan parquet  (3)
+               +- BroadcastExchange (9)
+                  +- Filter (8)
+                     +- Scan csv  (7)
+
+
+(1) InMemoryTableScan
+Output [2]: [sensor_id#3093, sicaklik#3095]
+Arguments: [sensor_id#3093, sicaklik#3095], [isnotnull(sensor_id#3093)]
+
+(2) InMemoryRelation
+Arguments: [olay_zamani#3092, sensor_id#3093, bolge#3094, sicaklik#3095, nem#3096, titresim#3097, tarih#3098, saat#3106], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@db15d36,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) Project [olay_zamani#3092, sensor_id#3093, bolge#3094, sicaklik#3095, nem#3096, titresim#3097, tarih#3098, hour(from_utc_timestamp(olay_zamani#3092, Europe/Istanbul), Some(Etc/UTC)) AS saat#3106]
++- *(1) ColumnarToRow
+   +- FileScan parquet [olay_zamani#3092,sensor_id#3093,bolge#3094,sicaklik#3095,nem#3096,titresim#3097,tarih#3098] Batched: true, DataFilters: [], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[s3a://tablolar/sensor_olcum], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<olay_zamani:timestamp,sensor_id:string,bolge:string,sicaklik:double,nem:double,titresim:do...
+,None)
+
+(3) Scan parquet 
+Output [7]: [olay_zamani#3092, sensor_id#3093, bolge#3094, sicaklik#3095, nem#3096, titresim#3097, tarih#3098]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/sensor_olcum]
+ReadSchema: struct<olay_zamani:timestamp,sensor_id:string,bolge:string,sicaklik:double,nem:double,titresim:double>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [7]: [olay_zamani#3092, sensor_id#3093, bolge#3094, sicaklik#3095, nem#3096, titresim#3097, tarih#3098]
+
+(5) Project [codegen id : 1]
+Output [8]: [olay_zamani#3092, sensor_id#3093, bolge#3094, sicaklik#3095, nem#3096, titresim#3097, tarih#3098, hour(from_utc_timestamp(olay_zamani#3092, Europe/Istanbul), Some(Etc/UTC)) AS saat#3106]
+Input [7]: [olay_zamani#3092, sensor_id#3093, bolge#3094, sicaklik#3095, nem#3096, titresim#3097, tarih#3098]
+
+(6) Filter
+Input [2]: [sensor_id#3093, sicaklik#3095]
+Condition : isnotnull(sensor_id#3093)
+
+(7) Scan csv 
+Output [2]: [sensor_id#571, model#573]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/iot/sensorler.csv]
+PushedFilters: [IsNotNull(sensor_id)]
+ReadSchema: struct<sensor_id:string,model:string>
+
+(8) Filter
+Input [2]: [sensor_id#571, model#573]
+Condition : isnotnull(sensor_id#571)
+
+(9) BroadcastExchange
+Input [2]: [sensor_id#571, model#573]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=7501]
+
+(10) BroadcastHashJoin
+Left keys [1]: [sensor_id#3093]
+Right keys [1]: [sensor_id#571]
+Join type: Inner
+Join condition: None
+
+(11) Project
+Output [2]: [sicaklik#3095, model#573]
+Input [4]: [sensor_id#3093, sicaklik#3095, sensor_id#571, model#573]
+
+(12) HashAggregate
+Input [2]: [sicaklik#3095, model#573]
+Keys [1]: [model#573]
+Functions [1]: [partial_avg(sicaklik#3095)]
+Aggregate Attributes [2]: [sum#11103, count#11104L]
+Results [3]: [model#573, sum#11105, count#11106L]
+
+(13) Exchange
+Input [3]: [model#573, sum#11105, count#11106L]
+Arguments: hashpartitioning(model#573, 8), ENSURE_REQUIREMENTS, [plan_id=7506]
+
+(14) HashAggregate
+Input [3]: [model#573, sum#11105, count#11106L]
+Keys [1]: [model#573]
+Functions [1]: [avg(sicaklik#3095)]
+Aggregate Attributes [1]: [avg(sicaklik#3095)#10979]
+Results [2]: [model#573, avg(sicaklik#3095)#10979 AS avg(sicaklik)#10980]
+
+(15) AdaptiveSparkPlan
+Output [2]: [model#573, avg(sicaklik)#10980]
+Arguments: isFinalPlan=false
+

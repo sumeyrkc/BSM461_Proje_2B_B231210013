@@ -1,0 +1,10 @@
+%4|1796917590.074|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+→ Kafka 'sensorler-tepe' · acks=all · idempotent=açık
+→ Kafka 'sensorler-tepe' konusuna saniyede ~2000 olay · geç oranı 0.01 (en fazla 30 dk) · Ctrl+C ile dur
+  1.944 olay gönderildi
+  21.337 olay gönderildi
+  40.765 olay gönderildi
+  60.198 olay gönderildi
+  81.574 olay gönderildi
+  101.034 olay gönderildi
+✓ toplam 116.576 olay

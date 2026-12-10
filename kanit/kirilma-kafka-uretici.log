@@ -1,0 +1,23 @@
+%4|1796917450.460|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 30148ms in state UP)
+%3|1796917450.462|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT)
+%3|1796917450.637|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+%4|1796917481.693|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connection setup timed out in state CONNECT (after 30060ms in state CONNECT)
+%3|1796917489.499|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 7805ms in state CONNECT)
+%3|1796917498.328|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 7827ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1796917499.330|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT)
+→ Kafka 'sensorler-kirilma' · acks=all · idempotent=açık
+→ Kafka 'sensorler-kirilma' konusuna saniyede ~200 olay · geç oranı 0.01 (en fazla 30 dk) · Ctrl+C ile dur
+  193 olay gönderildi
+  2.136 olay gönderildi
+  4.066 olay gönderildi
+  6.019 olay gönderildi
+  8.157 olay gönderildi
+  10.098 olay gönderildi
+  12.042 olay gönderildi
+  14.172 olay gönderildi
+  16.111 olay gönderildi
+  18.070 olay gönderildi
+  20.003 olay gönderildi
+  20.195 olay gönderildi
+  22.138 olay gönderildi
+✓ toplam 23.303 olay

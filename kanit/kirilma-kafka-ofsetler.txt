@@ -1,0 +1,6 @@
+sensorler-kirilma:0:3904
+sensorler-kirilma:1:3757
+sensorler-kirilma:2:4793
+sensorler-kirilma:3:4254
+sensorler-kirilma:4:2860
+sensorler-kirilma:5:3784
