@@ -1,147 +1,100 @@
 # -*- coding: utf-8 -*-
 """
-A3 - Sessiz sensorlerin tespit edilmesi
+A3 - Gercek zamanli sessiz sensor takibi
 Gelistiren: Nazli Nur Teke
 Grup: B231210013
+
+Kafka -> Sensor durum analizi -> MongoDB
+
+Yeni mesaj gelmese bile sensor durumlari
+duzenli araliklarla kontrol edilir.
 """
 
 import argparse
 import csv
+import json
 import sys
+import time
+import uuid
+
 from datetime import datetime, timezone
 from pathlib import Path
 
-from pyspark.sql import SparkSession, functions as F
-
-sys.path.insert(0, "/kit/araclar")
-from ortak import MONGO_ADRES
+from confluent_kafka import Consumer
 from pymongo import MongoClient, ReplaceOne
 
-# Parametreler
+sys.path.insert(0, "/kit")
+
+from araclar.ortak import s3, MONGO_ADRES
+
+
+# 1. Parametreler
+
 ap = argparse.ArgumentParser()
-ap.add_argument("--etiket", default="yeniden")
+
+ap.add_argument("--konu", default="sensorler")
 ap.add_argument("--esik", type=int, default=60)
+ap.add_argument("--aralik", type=int, default=5)
+ap.add_argument("--sure", type=int, default=0)
+ap.add_argument("--etiket", default="canli")
+
 args = ap.parse_args()
 
-# Spark baglantisi
-spark = (
-    SparkSession.builder
-    .appName("A3-Sessiz-Sensor")
-    .getOrCreate()
-)
+if args.esik <= 0 or args.aralik <= 0 or args.sure < 0:
+    ap.error("Gecersiz sure veya esik degeri.")
 
-spark.sparkContext.setLogLevel("ERROR")
-spark.conf.set("spark.sql.session.timeZone", "UTC")
 
-# Sensorlerin tamamini oku
-sensorler = (
-    spark.read
-    .option("header", True)
-    .csv("s3a://ham/boyut/iot/sensorler.csv")
-    .select("sensor_id", "bolge", "model")
-    .dropDuplicates(["sensor_id"])
-)
+# 2. S3 uzerinden sensor listesi
 
-# Akis tablosundan son Kafka mesaj zamanini bul
-akis = spark.read.format("delta").load(
-    f"s3a://tablolar/akis_{args.etiket}_anomali"
-)
+icerik = s3().get_object(
+    Bucket="ham",
+    Key="boyut/iot/sensorler.csv"
+)["Body"].read().decode("utf-8-sig")
 
-son_mesajlar = (
-    akis.groupBy("sensor_id")
-    .agg(F.max("son_kafka").alias("son_mesaj"))
-)
+sensorler = {
+    r["sensor_id"]: r
+    for r in csv.DictReader(icerik.splitlines())
+}
 
-# Tum sensorleri son mesaj bilgileriyle birlestir
-sonuc = (
-    sensorler.join(son_mesajlar, "sensor_id", "left")
-    .withColumn("kontrol_zamani", F.current_timestamp())
-    .withColumn(
-        "sessizlik_saniye",
-        F.col("kontrol_zamani").cast("long")
-        - F.col("son_mesaj").cast("long")
-    )
-    .withColumn(
-        "durum",
-        F.when(
-            F.col("son_mesaj").isNull(),
-            "HIC_GORULMEDI"
-        ).when(
-            F.col("sessizlik_saniye") >= args.esik,
-            "SESSIZ"
-        ).otherwise("AKTIF")
-    )
-)
+if not sensorler:
+    raise RuntimeError("Sensor listesi bos.")
 
-kayitlar = sonuc.orderBy("sensor_id").collect()
+son_mesajlar = {
+    sid: None for sid in sensorler
+}
 
-aktif = sum(r.durum == "AKTIF" for r in kayitlar)
-sessiz = sum(r.durum == "SESSIZ" for r in kayitlar)
-gorulmedi = sum(
-    r.durum == "HIC_GORULMEDI" for r in kayitlar
-)
+onceki_durumlar = {}
 
-print("\n=== A3 - SESSIZ SENSOR ANALIZI ===")
-print("Deney:", args.etiket)
-print("Sessizlik esigi:", args.esik, "saniye")
-print("Toplam sensor:", len(kayitlar))
-print("AKTIF:", aktif)
-print("SESSIZ:", sessiz)
-print("HIC_GORULMEDI:", gorulmedi)
+toplam_mesaj = 0
+gecersiz_mesaj = 0
 
-print("\n=== SESSIZ SENSORLER ===")
 
-for r in kayitlar:
-    if r.durum == "SESSIZ":
-        print(
-            f"{r.sensor_id} | {r.model} | "
-            f"{r.bolge} | "
-            f"{r.sessizlik_saniye} saniye"
-        )
+# 3. MongoDB baglantisi
 
-# MongoDB baglantisi
 mongo = MongoClient(
     MONGO_ADRES,
     serverSelectionTimeoutMS=5000
 )
 
+mongo.admin.command("ping")
+
 db = mongo["bsm461"]
 
-# Mevcut koleksiyonlara dokunmadan yeni koleksiyon
 koleksiyon = db["sensor_durumlari"]
-
-islemler = []
-
-for r in kayitlar:
-    belge = r.asDict()
-
-    belge["_id"] = r.sensor_id
-    belge["deney"] = args.etiket
-
-    for alan in ["son_mesaj", "kontrol_zamani"]:
-        if belge[alan] is not None:
-            belge[alan] = belge[alan].replace(
-                tzinfo=timezone.utc
-            )
-
-    islemler.append(
-        ReplaceOne(
-            {"_id": r.sensor_id},
-            belge,
-            upsert=True
-        )
-    )
-
-if islemler:
-    koleksiyon.bulk_write(islemler)
 
 koleksiyon.create_index("durum")
 
-# Kanit dosyasi
-klasor = Path("/kit/kanit/nazli")
+
+# 4. Kanit klasoru
+
+klasor = Path("/kit/kanit/nazli-pc")
 klasor.mkdir(parents=True, exist_ok=True)
 
-dosya = klasor / "a3_sensor_durumlari.csv"
+dosya = klasor / f"a3_{args.etiket}_sensor_durumlari.csv"
+
+gecis_dosyasi = (
+    klasor / f"a3_{args.etiket}_durum_gecisleri.csv"
+)
 
 alanlar = [
     "sensor_id",
@@ -153,35 +106,295 @@ alanlar = [
     "durum"
 ]
 
+
+# 5. Kafka tuketicisi
+
+consumer = Consumer({
+    "bootstrap.servers": "kafka:29092",
+    "group.id": f"a3-nazli-{uuid.uuid4().hex}",
+    "auto.offset.reset": "latest",
+    "enable.auto.commit": False
+})
+
+consumer.subscribe([args.konu])
+
+
+# 6. Sensor durumlarini hesapla
+
+def durumlari_guncelle():
+
+    simdi = datetime.now(timezone.utc)
+    simdi_ts = simdi.timestamp()
+
+    kayitlar = []
+    islemler = []
+    gecisler = []
+
+    sayac = {
+        "AKTIF": 0,
+        "SESSIZ": 0,
+        "HIC_GORULMEDI": 0
+    }
+
+    for sid, bilgi in sorted(sensorler.items()):
+
+        son = son_mesajlar[sid]
+
+        if son is None:
+
+            fark = None
+            durum = "HIC_GORULMEDI"
+
+        else:
+
+            fark = round(max(0, simdi_ts - son), 1)
+
+            if fark >= args.esik:
+                durum = "SESSIZ"
+            else:
+                durum = "AKTIF"
+
+        sayac[durum] += 1
+
+        eski = onceki_durumlar.get(sid)
+
+        if eski != durum:
+
+            gecisler.append({
+                "zaman": simdi.isoformat(),
+                "sensor_id": sid,
+                "onceki_durum": eski or "BASLANGIC",
+                "yeni_durum": durum
+            })
+
+        onceki_durumlar[sid] = durum
+
+        belge = {
+            "sensor_id": sid,
+            "bolge": bilgi["bolge"],
+            "model": bilgi["model"],
+            "son_mesaj": (
+                datetime.fromtimestamp(
+                    son, timezone.utc
+                )
+                if son is not None else None
+            ),
+            "kontrol_zamani": simdi,
+            "sessizlik_saniye": fark,
+            "durum": durum
+        }
+
+        kayitlar.append(belge)
+
+        mongo_belge = dict(belge)
+        mongo_belge["_id"] = sid
+        mongo_belge["deney"] = args.etiket
+
+        islemler.append(
+            ReplaceOne(
+                {"_id": sid},
+                mongo_belge,
+                upsert=True
+            )
+        )
+
+    # MongoDB guncellemesi
+
+    koleksiyon.bulk_write(
+        islemler, ordered=False
+    )
+
+    # CSV kaniti
+
+    with open(
+        dosya,
+        "w",
+        encoding="utf-8-sig",
+        newline=""
+    ) as f:
+
+        writer = csv.DictWriter(
+            f, fieldnames=alanlar
+        )
+
+        writer.writeheader()
+        writer.writerows(kayitlar)
+
+    # Durum gecislerinin kaydi
+
+    if gecisler:
+
+        with open(
+            gecis_dosyasi,
+            "a",
+            encoding="utf-8",
+            newline=""
+        ) as f:
+
+            writer = csv.DictWriter(
+                f,
+                fieldnames=[
+                    "zaman",
+                    "sensor_id",
+                    "onceki_durum",
+                    "yeni_durum"
+                ]
+            )
+
+            writer.writerows(gecisler)
+
+    # Terminal sonuclari
+
+    print(
+        f"\n=== A3 | {simdi:%H:%M:%S} UTC ===",
+        flush=True
+    )
+
+    print("Toplam sensor:", len(sensorler))
+    print("AKTIF:", sayac["AKTIF"])
+    print("SESSIZ:", sayac["SESSIZ"])
+    print("HIC_GORULMEDI:", sayac["HIC_GORULMEDI"])
+    print("Alinan mesaj:", toplam_mesaj)
+    print("Gecersiz mesaj:", gecersiz_mesaj)
+
+    sessizler = [
+        r["sensor_id"]
+        for r in kayitlar
+        if r["durum"] == "SESSIZ"
+    ]
+
+    if sessizler:
+
+        print(
+            "Ilk 10 sessiz sensor:",
+            ", ".join(sessizler[:10])
+        )
+
+    print(
+        "MongoDB belge:",
+        koleksiyon.count_documents({
+            "deney": args.etiket
+        }),
+        flush=True
+    )
+
+
+# 7. Surekli takip dongusu
+
+baslangic = time.monotonic()
+son_kontrol = baslangic
+
 with open(
-    dosya, "w",
+    gecis_dosyasi,
+    "w",
     encoding="utf-8-sig",
     newline=""
 ) as f:
 
-    writer = csv.DictWriter(f, fieldnames=alanlar)
-    writer.writeheader()
+    csv.writer(f).writerow([
+        "zaman",
+        "sensor_id",
+        "onceki_durum",
+        "yeni_durum"
+    ])
 
-    for r in kayitlar:
-        writer.writerow({
-            alan: r[alan] for alan in alanlar
-        })
+print("\nA3 CANLI SENSOR TAKIBI BASLADI")
+print("Kafka konusu:", args.konu)
+print("Sessizlik esigi:", args.esik, "saniye")
+print("Kontrol araligi:", args.aralik, "saniye")
+print("Sensor sayisi:", len(sensorler))
+print("Durdurmak icin Ctrl+C", flush=True)
 
-print("\n=== MONGODB DOGRULAMA ===")
+try:
 
-for durum in ["AKTIF", "SESSIZ", "HIC_GORULMEDI"]:
-    adet = koleksiyon.count_documents(
-        {"durum": durum}
-    )
-    print(f"{durum}: {adet}")
+    durumlari_guncelle()
 
-print(
-    "MongoDB toplam belge:",
-    koleksiyon.count_documents({})
-)
+    while True:
 
-print("\nKanit:", dosya)
-print("A3 ANALIZI TAMAMLANDI")
+        msg = consumer.poll(0.5)
 
-mongo.close()
-spark.stop()
+        if msg is not None:
+
+            if msg.error():
+
+                print(
+                    "Kafka:", msg.error(),
+                    flush=True
+                )
+
+            else:
+
+                try:
+
+                    olay = json.loads(
+                        msg.value().decode("utf-8")
+                    )
+
+                    sid = olay.get("sensor_id")
+
+                    if sid in son_mesajlar:
+
+                        _, kafka_ms = msg.timestamp()
+
+                        if kafka_ms >= 0:
+
+                            zaman = kafka_ms / 1000
+
+                        else:
+
+                            zaman = time.time()
+
+                        eski = son_mesajlar[sid]
+
+                        if eski is None or zaman > eski:
+
+                            son_mesajlar[sid] = zaman
+
+                        toplam_mesaj += 1
+
+                    else:
+
+                        gecersiz_mesaj += 1
+
+                except (
+                    ValueError,
+                    UnicodeError,
+                    AttributeError
+                ):
+
+                    gecersiz_mesaj += 1
+
+        simdi = time.monotonic()
+
+        # Mesaj gelmese bile kontrol yapilir
+
+        if simdi - son_kontrol >= args.aralik:
+
+            durumlari_guncelle()
+            son_kontrol = simdi
+
+        if (
+            args.sure > 0
+            and simdi - baslangic >= args.sure
+        ):
+
+            break
+
+except KeyboardInterrupt:
+
+    print("\nA3 durduruluyor...")
+
+finally:
+
+    try:
+
+        durumlari_guncelle()
+
+        print("\nA3 CANLI TAKIP TAMAMLANDI")
+        print("Sonuc dosyasi:", dosya)
+        print("Durum gecisleri:", gecis_dosyasi)
+
+    finally:
+
+        consumer.close()
+        mongo.close()

@@ -1,396 +1,471 @@
-\# İkinci Bilgisayar Deneyleri
+﻿# İkinci Bilgisayar Deneyleri ve A3 Canlı Sensör Takibi
 
+**Hazırlayan:** Nazlı Nur Teke  
 
+**Grup:** B231210013  
 
-Hazırlayan: Nazlı Nur Teke
+**Şube:** 2B  
 
-Grup: B231210013
+**Tarih:** 11.12.2026
 
-Şube: 2B
+## 1. README Kurulum Testi
 
-Tarih: 11.12.2026
+Proje GitHub üzerinden ikinci bilgisayara indirildi ve README dosyasındaki ilk dört adım sırasıyla uygulandı.
 
+Kafka, S3, DuckDB, Spark ve Delta Lake doğrulama testleri başarılı oldu.
 
+### Karşılaşılan sorunlar ve çözümleri
 
-\## 1. README Kurulum Testi
+- PowerShell 5.1 ile senaryo kartı oluşturulurken Türkçe karakterler bozuldu. Dosya Docker kapsayıcısının içerisinde oluşturularak sorun çözüldü.
 
+- Önceki Docker projesinin verileriyle karışmaması için COMPOSE_PROJECT_NAME ortam değişkeni bsm461nazli olarak ayarlandı.
 
+- A3 kodunun ilk sürümünde Spark kapsayıcısına manuel PyMongo kurulumu gerekiyordu. Yeni sürüm mevcut araçlar kapsayıcısında çalıştırılarak bu ek kurulum gereksinimi kaldırıldı.
 
-Projeyi GitHub üzerinden kendi bilgisayarıma
+Bunların dışında README dosyasının ilk dört adımında çalışmayı engelleyen bir sorunla karşılaşılmadı.
 
-indirdim ve README dosyasındaki ilk dört
+## 2. Toplu Veri Deneyi
 
-adımı sırasıyla uyguladım.
+| Ölçüm | Sonuç |
 
+|---|---:|
 
+| Ham kayıt | 3000000 |
 
-Kafka, S3, DuckDB, Spark ve Delta Lake
+| Tekrar kayıt | 5895 |
 
-doğrulama testleri başarılı oldu.
+| Karantinaya alınan kayıt | 4671 |
 
+| Düzeltilen boş bölge | 1219 |
 
+| Temiz kayıt | 2989434 |
 
-Karşılaştığım sorunlar:
+| Toplam anomali | 12001 |
 
+| Toplam sensör | 200 |
 
+### Dosya biçimi ve sıkıştırma karşılaştırması
 
-\- PowerShell 5.1 ile senaryo kartı oluşturulurken
+| Biçim | Boyut |
 
-&#x20; Türkçe karakterler bozuldu. Dosyayı Docker
+|---|---:|
 
-&#x20; kapsayıcısı içinde oluşturarak çözdüm.
+| JSON | 430.6 MB |
 
-\- Önceki Docker projemin verileriyle karışmaması
+| Parquet Snappy | 42.1 MB |
 
-&#x20; için COMPOSE\_PROJECT\_NAME değişkenini
+| Parquet Zstd | 36.6 MB |
 
-&#x20; bsm461nazli olarak ayarladım.
+| Parquet Gzip | 36.5 MB |
 
+### Join performansı
 
+| Yöntem | Süre |
 
-Bunların dışında ilk dört adımda çalışmayı
+|---|---:|
 
-engelleyen bir sorunla karşılaşmadım.
+| Broadcast Join | 0.26 saniye |
 
+| Sort-Merge Join | 0.79 saniye |
 
+Bu deneyde Broadcast Join yaklaşık 3.04 kat daha hızlı sonuç verdi.
 
-\## 2. Toplu Veri Deneyi
+Kayıp yüzdesi hesaplanırken medyan ölçüm sayısı referans alındığından bazı sensörlerde negatif değerler oluşmaktadır. Bu değerler gerçek negatif veri kaybı değil, referans değerin üzerinde ölçüm alınmasını ifade etmektedir.
 
+## 3. Atomik Yazma Deneyi
 
+Başlangıç kayıt sayısı: 2989434.
 
-Ham kayıt: 3000000
+Yazma işlemi kesintiye uğratıldığında normal Parquet tablosu okunamadı.
 
-Tekrar kayıt: 5895
+Delta Lake ise önceki başarılı sürümünü ve 2989434 kaydı korudu.
 
-Karantinaya alınan: 4671
+Bu deney Delta Lake işlem günlüğünün kesintiye karşı sağladığı atomik yazma korumasını göstermektedir.
 
-Düzeltilen boş bölge: 1219
+Kanıt: 11_atomik_yazma.png
 
-Temiz kayıt: 2989434
+## 4. Kafka Kırılma Deneyi
 
-Toplam anomali: 12001
+Kafka konusu 6 bölümden oluşmaktadır.
 
+Gönderilen olay sayısı: 23284.
 
+| Bölüm | Son offset |
 
-JSON boyutu: 430.6 MB
+|---|---:|
 
-Snappy boyutu: 42.1 MB
+| P0 | 3904 |
 
-Zstd boyutu: 36.6 MB
+| P1 | 3861 |
 
-Gzip boyutu: 36.5 MB
+| P2 | 4806 |
 
+| P3 | 4242 |
 
+| P4 | 2890 |
 
-Broadcast join: 0.26 saniye
+| P5 | 3640 |
 
-Sort-Merge join: 0.79 saniye
+| Toplam | 23343 |
 
+Offset toplamı, üreticinin bildirdiği olay sayısından 59 fazladır.
 
+Üretici tarafından gönderilen tekrarlar bu farkın olası nedenidir. Offset toplamı tek başına sıfır veri kaybını kanıtlamaz.
 
-Broadcast join yaklaşık 3.04 kat daha
+Kanıt: 12_kafka_kirilma.png
 
-hızlı sonuç verdi.
+## 5. Tepe Yük Deneyi
 
+| Ölçüm | Sonuç |
 
+|---|---:|
 
-\## 3. Atomik Yazma Deneyi
+| Hedef olay/saniye | 2000 |
 
+| Gönderilen olay | 116568 |
 
+| Sayıma giren olay | 115859 |
 
-Başlangıç kayıt sayısı: 2989434
+| Sayım farkı | 709 |
 
+| Sayım farkı oranı | %0.61 |
 
+| Anomali sensör-pencere sayısı | 200 |
 
-Yazma işlemini kesintiye uğrattığımızda
+| Ölçülen p95 gecikme | 9.6 saniye |
 
-normal Parquet tablosu okunamadı.
+Sayım farkı oranı senaryo kartındaki %1 sınırının altında kalmıştır.
 
+Gecikme değeri Delta tablosundaki ölçümlerden elde edilmiştir. İlk uyarının uçtan uca gecikmesiyle birebir aynı olmayabilir. Canlı uyarı kayıtlarında 13.5 ve 21.7 saniyelik gecikmeler de gözlemlenmiştir.
 
+Kanıt: 13_tepe_yuk.png
 
-Delta Lake ise önceki başarılı sürümünü
-
-ve 2989434 kaydı korudu.
-
-
-
-\## 4. Kafka Kırılma Deneyi
-
-
-
-Gönderilen olay: 23284
-
-
-
-Bölüm son offsetleri:
-
-P0: 3904
-
-P1: 3861
-
-P2: 4806
-
-P3: 4242
-
-P4: 2890
-
-P5: 3640
-
-
-
-Toplam son offset: 23343
-
-
-
-Offset toplamı, üreticinin bildirdiği
-
-olay sayısından 59 fazladır.
-
-
-
-Üretici tarafından gönderilen tekrarlar
-
-bu farkın olası nedenidir. Offset toplamı
-
-tek başına sıfır veri kaybını kanıtlamaz.
-
-
-
-\## 5. Tepe Yük Deneyi
-
-
-
-Hedef: saniyede 2000 olay
-
-
-
-Gönderilen olay: 116568
-
-Sayıma giren olay: 115859
-
-Sayıma girmeyen olay: 709
-
-Sayıma girmeyen oran: %0.61
-
-
-
-Anomali uyarısı: 200 sensör-pencere
-
-Ölçülen p95 uyarı gecikmesi: 9.6 saniye
-
-
-
-\## 6. MongoDB Servis Deposu
-
-
+## 6. MongoDB Servis Deposu
 
 Her erişim deseni 1000 kez ölçüldü.
 
+| Erişim deseni | p50 | p99 |
 
+|---|---:|---:|
 
-E1 p50: 0.17 ms
+| E1 - Sensör kartı | 0.17 ms | 0.38 ms |
 
-E1 p99: 0.38 ms
+| E2 - Bölgenin en sorunlu 5 sensörü | 0.21 ms | 0.63 ms |
 
+| E3 - Bölgenin 24 saat eğrisi | 0.25 ms | 0.60 ms |
 
+E2 sorgu planı: IXSCAN.
 
-E2 p50: 0.21 ms
+Bütün p99 değerleri senaryo kartındaki 200 ms sınırının altında kaldı.
 
-E2 p99: 0.63 ms
+### Dashboard
 
+MongoDB sonuçlarından sıcaklık ve anomali panosu oluşturuldu.
 
+Deney betiğinde pano bir defa oluşturulmaktadır. Tarayıcının otomatik yenilenmesi tek başına MongoDB verilerinin sürekli güncellendiğini göstermez.
 
-E3 p50: 0.25 ms
+Kanıtlar:
 
-E3 p99: 0.60 ms
+- 14_mongodb_performans.png
 
+- 15a_dashboard_sicaklik.png
 
+- 15b_dashboard_anomali.png
 
-E2 sorgu planı: IXSCAN
+- 16_canli_anomali_uyarilari.png
 
+## 7. Yüzde 30 Geç Veri Deneyi
 
+| Ölçüm | Sonuç |
 
-Bütün p99 değerleri senaryo kartındaki
+|---|---:|
 
-200 ms sınırının altında kaldı.
+| Gönderilen olay | 34982 |
 
+| Sayıma giren olay | 26442 |
 
+| Sayım farkı | 8540 |
 
-\## 7. Yüzde 30 Geç Veri Deneyi
+| Sayım farkı oranı | %24.41 |
 
+| Anomali sensör-pencere sayısı | 69 |
 
+| Ölçülen p95 gecikme | 11.9 saniye |
 
-Gönderilen olay: 34982
+Geç veri oranı yükseldiğinde 2 dakikalık watermark nedeniyle olayların sayıma dahil edilmeme riski artmaktadır.
 
-Sayıma giren olay: 26442
+Bu deney normal senaryo koşullarının dışında gerçekleştirilen bir stres testidir.
 
-Sayıma girmeyen olay: 8540
+Kanıt: 18_gec_veri_deneyi.png
 
-Sayıma girmeyen oran: %24.41
+## 8. Çökme ve Yeniden Başlatma
 
+| Ölçüm | Sonuç |
 
+|---|---:|
 
-Anomali uyarısı: 69 sensör-pencere
+| Gönderilen olay | 29072 |
 
-Ölçülen p95 gecikme: 11.9 saniye
+| Sayıma giren olay | 29072 |
 
+| Sayım farkı | 0 |
 
+| Ölçülen p95 gecikme | 40.6 saniye |
 
-Geç veri oranı yükseldiğinde 2 dakikalık
+| Ölçülen maksimum gecikme | 45.6 saniye |
 
-watermark nedeniyle veri kaybı riski
+Yeniden başlatma sonrasında sayım farkı oluşmadı. Ancak 30 saniyelik uyarı süresi hedefi aşıldı.
 
-artmaktadır.
+Gönderilen ve sayılan olay sayılarının eşitliği, tek başına olay kimliği düzeyinde tam bir kez işleme garantisinin kesin kanıtı değildir.
 
+Kanıt: 19_cokme_yeniden_baslatma.png
 
+## 9. TX-200 Anomali Bulgusu
 
-\## 8. Çökme ve Yeniden Başlatma
+| Model | Sensör sayısı | Ölçüm | Anomali | Anomali oranı |
 
+|---|---:|---:|---:|---:|
 
+| TX-200 | 25 | 358275 | 4196 | %1.1712 |
 
-Gönderilen olay: 29072
+| SN-12 | 39 | 590051 | 1805 | %0.3059 |
 
-Sayıma giren olay: 29072
+| SN-10 | 49 | 743156 | 2228 | %0.2998 |
 
-Sayıma girmeyen olay: 0
+| TX-100 | 54 | 802409 | 2362 | %0.2944 |
 
+| KM-5 | 33 | 495543 | 1410 | %0.2845 |
 
+TX-200 modelindeki anomali oranı diğer modellerin birleşik anomali oranından yaklaşık 3.95 kat daha yüksektir.
 
-Ölçülen p95 gecikme: 40.6 saniye
+Bu bulgu sentetik veri setine aittir. Gerçek fiziksel sensörlerin güvenilirliği hakkında doğrudan bir sonuç oluşturmaz.
 
-Ölçülen maksimum gecikme: 45.6 saniye
+Kanıt: 20_tx200_anomali_orani.png
 
+## 10. A3 Sessiz Sensör Analizi
 
+Kaynak kod: `is/sessiz_sensor.py`
 
-Yeniden başlatma sonrasında sayım farkı
+### 10.1. İlk sürüm: Delta üzerinden anlık analiz
 
-oluşmadı. Ancak 30 saniyelik uyarı süresi
+İlk sürüm Delta akış tablosundaki son Kafka mesaj zamanlarını kullanarak sensörlerin durumlarını bir defa hesaplamıştır.
 
-hedefi aşıldı.
+Sessizlik eşiği: 60 saniye.
 
+| Durum | Sensör sayısı |
 
+|---|---:|
 
-\## 9. TX-200 Anomali Bulgusu
+| Toplam | 200 |
 
+| Aktif | 0 |
 
+| Sessiz | 199 |
 
-TX-200: %1.1712
+| Hiç görülmedi | 1 |
 
-SN-12: %0.3059
+Hiç görülmeyen sensör: sensor-038.
 
-SN-10: %0.2998
+Veri üreticisi kapalıyken test yapıldığından aktif sensör bulunmaması beklenen bir sonuçtur.
 
-TX-100: %0.2944
+İlk sürümde MongoDB'ye 200 sensör durum belgesi kaydedilmiştir.
 
-KM-5: %0.2845
+Bu sürüm sürekli çalışan bir takip sistemi olmadığı için ikinci sürüm geliştirilmiştir.
 
+Eski deney kanıtları:
 
+- 21_sessiz_sensor_sonuclari.png
 
-TX-200 modelinde 358275 ölçüm ve
+- 22_mongodb_sensor_durumlari.png
 
-4196 anomali bulunmaktadır.
+- a3_sensor_durumlari.csv
 
+### 10.2. İkinci sürüm: Gerçek zamanlı Kafka takibi
 
+Yeni A3 kodu doğrudan Kafka mesajlarını tüketmektedir.
 
-TX-200 anomali oranı diğer modellerin
+Mimari:
 
-birleşik anomali oranından yaklaşık
+Kafka -> Python Consumer -> Sensör Durum Analizi -> MongoDB ve CSV
 
-3.95 kat daha yüksektir.
+Sensör listesi S3 üzerinden alınmaktadır.
 
+Her sensör için en son Kafka mesaj zamanı saklanmaktadır.
 
+Yeni mesaj gelmese bile sensör durumları düzenli olarak kontrol edilmektedir.
 
-Bu bulgu sentetik veri setine aittir.
+| Parametre | Değer |
 
+|---|---|
 
+| Kafka konusu | sensorler-nazli-a3 |
 
-\## 10. A3 Sessiz Sensör Analizi
+| Kafka bölüm sayısı | 6 |
 
+| Sensör sayısı | 200 |
 
+| Sessizlik eşiği | 60 saniye |
 
-Eklenen kod: is/sessiz\_sensor.py
+| Kontrol aralığı | 5 saniye |
 
+| Üretici hedef hızı | 200 olay/saniye |
 
+| Üretici çalışma süresi | 120 saniye |
 
-Sessizlik eşiği: 60 saniye
+| MongoDB veritabanı | bsm461 |
 
-Toplam sensör: 200
+| MongoDB koleksiyonu | sensor_durumlari |
 
-Aktif: 0
+### 10.3. Sensör durumları
 
-Sessiz: 199
+- HIC_GORULMEDI: Takip oturumu boyunca henüz mesaj alınmamış sensör.
 
-Hiç görülmeyen: 1
+- AKTIF: Son Kafka mesajı 60 saniyeden daha yeni olan sensör.
 
+- SESSIZ: Son Kafka mesajının üzerinden en az 60 saniye geçmiş sensör.
 
+### 10.4. Canlı deney sonuçları
 
-Hiç görülmeyen sensör: sensor-038
+Aşağıdaki sonuçlar 11.12.2026 tarihinde ikinci bilgisayarda gerçekleştirilen canlı deneyden alınmıştır.
 
+Saatler UTC olarak gösterilmiştir.
 
+| Saat | Aktif | Sessiz | Hiç görülmedi | Geçerli mesaj | Geçersiz mesaj |
 
-Diğer 199 sensör sessiz olarak belirlendi.
+|---|---:|---:|---:|---:|---:|
 
+| 12:23:32 | 0 | 0 | 200 | 0 | 0 |
 
+| 12:25:03 | 200 | 0 | 0 | 3490 | 1 |
 
-MongoDB:
+| 12:27:44 | 123 | 77 | 0 | 23341 | 9 |
 
-Veritabanı: bsm461
+| 12:34:17 | 0 | 200 | 0 | 23341 | 9 |
 
-Koleksiyon: sensor\_durumlari
+Bütün aşamalarda MongoDB'de 200 sensör durum belgesi bulunmuştur.
 
-Toplam belge: 200
+Üretici çalışırken 200 sensörün tamamı aktif duruma geçmiştir.
 
+Veri üretimi sona erdikten sonra sensörler 60 saniyelik sessizlik eşiğine göre sessiz olarak sınıflandırılmıştır.
 
+### 10.5. Durum geçişlerinin doğrulanması
 
-Veri üreticisi kapalıyken test yapıldığı
+CSV dosyasındaki durum geçişleri PowerShell ile gruplandırılarak doğrulanmıştır.
 
-için aktif sensör bulunmaması beklenmektedir.
+| Önceki durum | Yeni durum | Geçiş sayısı |
 
+|---|---|---:|
 
+| BASLANGIC | HIC_GORULMEDI | 200 |
 
-A3, Delta tablosunu anlık olarak sorgular.
+| HIC_GORULMEDI | AKTIF | 200 |
 
-Sürekli çalışan bağımsız bir streaming
+| AKTIF | SESSIZ | 200 |
 
-sorgusu değildir. Aktiften sessize geçiş
+| Toplam | | 600 |
 
-ayrıca test edilmemiştir.
+200 sensörün tamamının aktif duruma geçtiği ve daha sonra sessiz olarak sınıflandırıldığı gözlemlenmiştir.
 
+Son durumda 200 sensörün tamamı SESSIZ durumundadır.
 
+### 10.6. Yeni deney kanıtları
 
-Sonuç dosyası:
+#### Bütün sensörler aktif
 
-kanit/nazli/a3\_sensor\_durumlari.csv
+![200 aktif sensor](23_a3_canli_aktif_sensorler.png)
 
+#### Aktiften sessize geçiş
 
+![123 aktif ve 77 sessiz sensor](24_a3_aktif_sessiz_gecis.png)
 
-\## 11. Genel Değerlendirme
+#### Bütün sensörler sessiz
 
+![200 sessiz sensor](25_a3_tum_sensorler_sessiz.png)
 
+CSV sonuçları:
 
-Ortak projenin ikinci bilgisayarda
+- `kanit/nazli-pc/a3_canli_sensor_durumlari.csv`
 
-çalıştırılması başarılı olmuştur.
+- `kanit/nazli-pc/a3_canli_durum_gecisleri.csv`
 
+### 10.7. A3 çalıştırma komutları
 
+Ön koşul: Toplu veri üretimi tamamlanmış ve S3 üzerinde sensör boyut dosyası oluşturulmuş olmalıdır.
 
-Deney sonuçlarımı, ekran görüntülerimi
+Docker servislerini başlatma:
 
-ve geliştirdiğim A3 kodunu ortak
+```powershell
 
-GitHub deposuna ekledim.
+docker compose --profile servis up -d
 
+```
 
+Kafka konusu oluşturma:
 
-A3 kodunun hazırlanmasında ve deney
+```powershell
 
-sonuçlarının belgelenmesinde ChatGPT
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic sensorler-nazli-a3 --partitions 6 --replication-factor 1
 
-yardımından yararlandım.
+```
 
+A3 takibini başlatma:
 
+```powershell
 
-Deneyler kendi bilgisayarımda
+docker compose exec araclar python -u is/sessiz_sensor.py --konu sensorler-nazli-a3 --esik 60 --aralik 5 --etiket canli
 
-gerçekleştirilmiştir.
+```
+
+Ayrı bir terminalde üreticiyi başlatma:
+
+```powershell
+
+docker compose exec araclar python araclar/uretici.py --grup B231210013 --sablon iot --hiz 200 --sure 120 --konu sensorler-nazli-a3
+
+```
+
+Üretici sona erdikten sonra sensörlerin sessizlik durumuna geçmesi gözlemlenir. A3 programı Ctrl+C ile durdurulur.
+
+### 10.8. Teknik sınırlamalar
+
+- A3 doğrudan Kafka üzerinden çalışan bağımsız bir Python tüketicisidir.
+
+- A1 ve A2 Spark Structured Streaming işlemlerinden ayrıdır.
+
+- A3 yalnızca kendi takip oturumunda aldığı mesajları değerlendirir.
+
+- A3 yeniden başlatıldığında önceki takip durumunu otomatik olarak yüklemez.
+
+- A3 için kalıcı checkpoint mekanizması bulunmamaktadır.
+
+- Kafka zaman damgası esas alınmaktadır.
+
+- Sessiz sensör tespiti fiziksel arızanın kesin kanıtı değildir; iletişim kesintisi veya veri üreticisinin durması da aynı duruma neden olabilir.
+
+- Aynı deney etiketiyle yeniden çalıştırıldığında ilgili canlı CSV kanıtları yeniden yazılır.
+
+- Yeni A3 sonuçları mevcut dashboard ile henüz bütünleştirilmemiştir.
+
+## 11. Genel Değerlendirme
+
+Ortak proje ikinci bilgisayarda başarıyla çalıştırılmıştır.
+
+Toplu veri analizi, atomik yazma, Kafka kırılma, tepe yük, geç veri, yeniden başlatma ve MongoDB deneyleri gerçekleştirilmiştir.
+
+TX-200 modelinin anomali oranı diğer modellerle karşılaştırılmıştır.
+
+A3 sessiz sensör takip sistemi geliştirilmiş, ilk sürümün teknik sınırlamaları tespit edilmiş ve gerçek zamanlı Kafka tüketicisi kullanan ikinci sürüm hazırlanmıştır.
+
+Canlı deneyde 200 sensörün tamamının aktif duruma ve daha sonra sessiz duruma geçtiği CSV kayıtları ve ekran görüntüleriyle doğrulanmıştır.
+
+İki bilgisayarın ölçüm sonuçları ayrı ayrı değerlendirilmelidir. Ortak ölçüm dosyası ile ikinci bilgisayarda oluşturulan ölçümler birbirine karıştırılmamalıdır.
+
+## 12. Katkı ve Yapay Zekâ Kullanım Beyanı
+
+Projenin ikinci bilgisayarda kurulması, deneylerin gerçekleştirilmesi, ekran görüntülerinin alınması, A3 kodunun geliştirilmesi ve sonuçların doğrulanması çalışmalarına Nazlı Nur Teke katkı sağlamıştır.
+
+A3 kodunun hazırlanmasında, hata analizinde, PowerShell komutlarının oluşturulmasında ve deney sonuçlarının belgelenmesinde ChatGPT yardımından yararlanılmıştır.
+
+Belirtilen deneyler kendi bilgisayarımda gerçekleştirilmiş ve sonuçlar terminal çıktıları, CSV dosyaları ve ekran görüntüleriyle doğrulanmıştır.
+
 

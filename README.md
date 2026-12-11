@@ -77,3 +77,82 @@ deney/*.bat           deneyleri tek komutla çalıştıran betikler
 kanit/                ekran görüntüleri, explain çıktıları, günlükler, olcumler.csv
 ```
 
+
+## A3 - Canli Sessiz Sensor Takibi
+
+Gelistiren: Nazli Nur Teke
+
+A3, Kafka mesajlarini dogrudan takip ederek 200 sensorun
+durumunu her 5 saniyede bir kontrol eder.
+
+Sensor durumlari:
+- AKTIF: Son mesaj 60 saniyeden daha yeni.
+- SESSIZ: Son mesajin uzerinden en az 60 saniye gecmis.
+- HIC_GORULMEDI: Takip oturumunda mesaj alinmamis.
+
+Sonuclar MongoDB sensor_durumlari koleksiyonuna yazilir.
+
+### Calistirma
+
+On kosul: Toplu veri uretimi tamamlanmis olmalidir.
+
+Docker servislerini baslatin:
+
+    docker compose --profile servis up -d
+
+Kafka konusu olusturun:
+
+    docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic sensorler-nazli-a3 --partitions 6 --replication-factor 1
+
+A3 takibini baslatin:
+
+    docker compose exec araclar python -u is/sessiz_sensor.py --konu sensorler-nazli-a3 --esik 60 --aralik 5 --etiket canli
+
+Ikinci terminalde veri ureticisini baslatin:
+
+    docker compose exec araclar python araclar/uretici.py --grup B231210013 --sablon iot --hiz 200 --sure 120 --konu sensorler-nazli-a3
+
+Uretici durduktan sonra sensorlerin sessiz duruma
+gecmesini gozlemleyin. A3 programini Ctrl+C ile durdurun.
+
+Ek Python kutuphanesi kurulumu gerekmemektedir.
+
+### Dogrulanan deney sonuclari
+
+- Toplam sensor: 200
+- Aktif duruma gecen: 200
+- Sessiz duruma gecen: 200
+- Toplam durum gecisi: 600
+- MongoDB belge sayisi: 200
+- Gecerli Kafka mesaji: 23341
+- Gecersiz mesaj: 9
+
+### Teknik sinirlamalar
+
+A3, A1 ve A2 Spark akis sorgularindan bagimsizdir.
+Kalici checkpoint mekanizmasi bulunmamaktadir.
+Yeniden baslatmada onceki takip durumu yuklenmez.
+A3 sonuclari mevcut dashboard ile butunlestirilmemistir.
+Ayni deney etiketi CSV kanitlarinin uzerine yazar.
+
+## Ikinci Bilgisayar Dogrulamasi
+
+Nazli Nur Teke tarafindan proje ikinci bilgisayarda
+kurulmus ve deneyler tekrarlanmistir.
+
+Kanit klasoru: kanit/nazli-pc/
+
+- 17_deney_sonuclari.md: Ayrintili deney sonuclari
+- 17b_iki_bilgisayar_karsilastirma.md: Performans karsilastirmasi
+- olcumler_nazli.csv: Ikinci bilgisayara ait 89 olcum
+- a3_canli_sensor_durumlari.csv: Canli takip sonuclari
+- a3_canli_durum_gecisleri.csv: 600 durum gecisi
+
+### PowerShell 5.1 kodlama sorunu
+
+Senaryo karti olusturulurken Turkce karakterlerin
+bozulmasini onlemek icin dosya Docker kapsayicisi
+icerisinde olusturulabilir:
+
+    docker compose exec araclar sh -c "python araclar/senaryo.py --grup B231210013 --sablon iot > kanit/senaryo.txt"
+
