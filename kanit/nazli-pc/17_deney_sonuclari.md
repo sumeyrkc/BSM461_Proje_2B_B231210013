@@ -1,4 +1,4 @@
-\# İkinci Bilgisayar Deneyleri
+# İkinci Bilgisayar Deneyleri
 
 
 
@@ -12,7 +12,7 @@ Tarih: 11.12.2026
 
 
 
-\## 1. README Kurulum Testi
+## 1. README Kurulum Testi
 
 
 
@@ -34,17 +34,17 @@ Karşılaştığım sorunlar:
 
 
 
-\- PowerShell 5.1 ile senaryo kartı oluşturulurken
+- PowerShell 5.1 ile senaryo kartı oluşturulurken
 
-&#x20; Türkçe karakterler bozuldu. Dosyayı Docker
+ Türkçe karakterler bozuldu. Dosyayı Docker
 
-&#x20; kapsayıcısı içinde oluşturarak çözdüm.
+ kapsayıcısı içinde oluşturarak çözdüm.
 
-\- Önceki Docker projemin verileriyle karışmaması
+- Önceki Docker projemin verileriyle karışmaması
 
-&#x20; için COMPOSE\_PROJECT\_NAME değişkenini
+ için COMPOSE_PROJECT_NAME değişkenini
 
-&#x20; bsm461nazli olarak ayarladım.
+ bsm461nazli olarak ayarladım.
 
 
 
@@ -54,7 +54,7 @@ engelleyen bir sorunla karşılaşmadım.
 
 
 
-\## 2. Toplu Veri Deneyi
+## 2. Toplu Veri Deneyi
 
 
 
@@ -94,7 +94,7 @@ hızlı sonuç verdi.
 
 
 
-\## 3. Atomik Yazma Deneyi
+## 3. Atomik Yazma Deneyi
 
 
 
@@ -114,7 +114,7 @@ ve 2989434 kaydı korudu.
 
 
 
-\## 4. Kafka Kırılma Deneyi
+## 4. Kafka Kırılma Deneyi
 
 
 
@@ -156,7 +156,7 @@ tek başına sıfır veri kaybını kanıtlamaz.
 
 
 
-\## 5. Tepe Yük Deneyi
+## 5. Tepe Yük Deneyi
 
 
 
@@ -180,7 +180,7 @@ Anomali uyarısı: 200 sensör-pencere
 
 
 
-\## 6. MongoDB Servis Deposu
+## 6. MongoDB Servis Deposu
 
 
 
@@ -216,7 +216,7 @@ Bütün p99 değerleri senaryo kartındaki
 
 
 
-\## 7. Yüzde 30 Geç Veri Deneyi
+## 7. Yüzde 30 Geç Veri Deneyi
 
 
 
@@ -244,7 +244,7 @@ artmaktadır.
 
 
 
-\## 8. Çökme ve Yeniden Başlatma
+## 8. Çökme ve Yeniden Başlatma
 
 
 
@@ -270,7 +270,7 @@ hedefi aşıldı.
 
 
 
-\## 9. TX-200 Anomali Bulgusu
+## 9. TX-200 Anomali Bulgusu
 
 
 
@@ -304,11 +304,11 @@ Bu bulgu sentetik veri setine aittir.
 
 
 
-\## 10. A3 Sessiz Sensör Analizi
+## 10. A3 Sessiz Sensör Analizi
 
 
 
-Eklenen kod: is/sessiz\_sensor.py
+Eklenen kod: is/sessiz_sensor.py
 
 
 
@@ -336,7 +336,7 @@ MongoDB:
 
 Veritabanı: bsm461
 
-Koleksiyon: sensor\_durumlari
+Koleksiyon: sensor_durumlari
 
 Toplam belge: 200
 
@@ -360,11 +360,11 @@ ayrıca test edilmemiştir.
 
 Sonuç dosyası:
 
-kanit/nazli/a3\_sensor\_durumlari.csv
+kanit/nazli/a3_sensor_durumlari.csv
 
 
 
-\## 11. Genel Değerlendirme
+## 11. Genel Değerlendirme
 
 
 

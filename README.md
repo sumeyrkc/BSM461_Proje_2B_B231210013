@@ -56,6 +56,17 @@ deney\4_kalan_deneyler.bat      :: atomik yazma + 2 + 3 art arda
 
 Grafikler (pandas + matplotlib gereken bir Python'da, proje kökünden): `python analiz/grafikler.py`
 
+## İkinci bilgisayarda test sırasında bulunan notlar
+
+Nazlı Nur Teke bu README'yi kendi bilgisayarında sıfırdan uyguladı (`kanit/nazli-pc/`). Bulduğu noktalar:
+
+- **Aynı grup kodu, aynı gün → aynı veri.** Üretici "son 14 günü" çalıştırıldığı günden geriye sayar; farklı günlerde
+  üretilen veri birkaç yüz satır farklı olur (ör. tekrar sayısı 5.915 yerine 5.895). Bulgular değişmez.
+- **Windows PowerShell 5.1'de Türkçe karakterler** `>` yönlendirmesiyle bozulabilir. Senaryo kartını kapsayıcının içinde yazın:
+  `docker compose exec araclar sh -c "python araclar/senaryo.py --grup B231210013 --sablon iot > kanit/senaryo.txt"`
+- **Bilgisayarda başka bir BSM461 kiti varsa** kapsayıcı adları ve veri birimleri çakışır. Önce eski klasörde
+  `docker compose down` çalıştırın, ya da bu klasörde `set COMPOSE_PROJECT_NAME=bsm461nazli` gibi ayrı bir proje adı verin.
+
 Durdurmak: `docker compose stop` · her şeyi silmek: `docker compose --profile servis down -v` (geri alınamaz).
 
 ## Dosyalar
@@ -67,6 +78,7 @@ is/
   toplu_iot.py        Adım 7, 8, 10 — Z3, Z5, Z7, Z10: anahtar adayları, toplu hat, explain, broadcast↔sort-merge, Delta MERGE
   akis_iot.py         Adım 11 — Z8: Kafka → 1 dk pencere + 2 dk watermark → Delta MERGE (tam bir kez)
   akis_say.py         akış deneylerinin ölçümü: gönderilen ↔ sayılan, uyarı gecikmesi
+  sessiz_sensor.py    A3 — son 60 s'de mesaj göndermeyen sensörler (Nazlı Nur Teke)
   atomik_deney.py     Adım 10.4 — Z7: yarıda kesilen yazma, çıplak Parquet ↔ Delta
 araclar/
   servis_mongo.py     Adım 9 — Z6: MongoDB veri modeli + erişim desenlerinin p50/p99 ölçümü
@@ -75,5 +87,10 @@ analiz/
   grafikler.py, grafik-*.png, t1_*.csv, t2_*.csv    Z10 grafikleri ve toplu sonuçlar
 deney/*.bat           deneyleri tek komutla çalıştıran betikler
 kanit/                ekran görüntüleri, explain çıktıları, günlükler, olcumler.csv
+kanit/nazli-pc/       aynı deneylerin ikinci bilgisayarda tekrarı ve README testi (Nazlı Nur Teke)
 ```
 
+
+## Yapay zekâ kullanımı
+
+Kodun büyük kısmı Claude (Anthropic) ile yazıldı; `is/sessiz_sensor.py` hazırlanırken ChatGPT'den yararlanıldı. Ayrıntı raporun 12. bölümünde.
