@@ -1,186 +1,90 @@
-zaman,adim,olcum,deger,birim,tekrar,not
-2026-12-08 18:27:27,A6-Z2,ham_json_boyut,430.6,MB,1,14 dosya
-2026-12-08 18:27:27,A6-Z4,ham_json_dosya_sayisi,14,dosya,1,ort. 30.8 MB/dosya
-2026-12-08 18:27:27,A6-Z1,ham_satir_sayisi,3000000,satır,1,
-2026-12-08 18:27:27,A6-Z1,olay_basina_json_bayt,143.5,bayt/olay,1,Z1 ölçek hesabında kullanılır
-2026-12-08 18:27:29,A6-Z10,eksik_alan_sensor_id,596,kayıt,1,
-2026-12-08 18:27:29,A6-Z10,bos_deger_sensor_id,570,kayıt,1,
-2026-12-08 18:27:30,A6-Z10,eksik_alan_bolge,646,kayıt,1,
-2026-12-08 18:27:30,A6-Z10,bos_deger_bolge,578,kayıt,1,
-2026-12-08 18:27:31,A6-Z10,eksik_alan_sicaklik,597,kayıt,1,
-2026-12-08 18:27:31,A6-Z10,bos_deger_sicaklik,543,kayıt,1,
-2026-12-08 18:27:32,A6-Z10,eksik_alan_nem,603,kayıt,1,
-2026-12-08 18:27:32,A6-Z10,bos_deger_nem,577,kayıt,1,
-2026-12-08 18:27:33,A6-Z10,eksik_alan_titresim,601,kayıt,1,
-2026-12-08 18:27:33,A6-Z10,bos_deger_titresim,563,kayıt,1,
-2026-12-08 18:27:35,A6-Z10,kusurlu_kayit_toplam,5874,kayıt,1,%0.196
-2026-12-08 18:27:40,A6-Z10,tekrar_eden_satir,5915,kayıt,1,birebir aynı satırlar (fazla kopya sayısı)
-2026-12-08 18:27:49,A6-Z2,parquet_snappy_boyut,42.3,MB,1,JSON'un %9.8'i · sıkıştırma oranı 10.2x
-2026-12-08 18:27:49,A6-Z4,parquet_snappy_dosya_sayisi,28,dosya,1,ort. 1.51 MB/dosya
-2026-12-08 18:27:49,A6-Z2,parquet_snappy_yazma_suresi,8.8,s,1,
-2026-12-08 18:27:54,A6-Z2,parquet_zstd_boyut,36.7,MB,1,JSON'un %8.5'i · sıkıştırma oranı 11.7x
-2026-12-08 18:27:54,A6-Z4,parquet_zstd_dosya_sayisi,28,dosya,1,ort. 1.31 MB/dosya
-2026-12-08 18:27:54,A6-Z2,parquet_zstd_yazma_suresi,5.0,s,1,
-2026-12-08 18:28:00,A6-Z2,parquet_gzip_boyut,36.6,MB,1,JSON'un %8.5'i · sıkıştırma oranı 11.8x
-2026-12-08 18:28:00,A6-Z4,parquet_gzip_dosya_sayisi,28,dosya,1,ort. 1.31 MB/dosya
-2026-12-08 18:28:00,A6-Z2,parquet_gzip_yazma_suresi,6.0,s,1,
-2026-12-08 18:28:02,A6-Z2,sorgu_suresi_json,0.63,s,3,1.01 / 0.43 / 0.46
-2026-12-08 18:28:04,A6-Z2,sorgu_suresi_parquet_snappy,0.44,s,3,0.68 / 0.39 / 0.25
-2026-12-08 18:28:04,A6-Z2,sorgu_suresi_parquet_zstd,0.22,s,3,0.23 / 0.23 / 0.21
-2026-12-08 18:28:05,A6-Z2,sorgu_suresi_parquet_gzip,0.25,s,3,0.22 / 0.29 / 0.24
-2026-12-08 18:28:08,A6-Z2,tam_tarama_json,1.06,s,3,
-2026-12-08 18:28:09,A6-Z2,tam_tarama_parquet_snappy,0.31,s,3,
-2026-12-08 19:38:18,A8-Z10,atilan_tekrar,5915,kayıt,1,dropDuplicates — aynı olay iki kez yazılmış
-2026-12-08 19:38:21,A8-Z10,karantinaya_alinan,4644,kayıt,1,sensor_id ya da bir ölçüm boş/eksik: tahmin edilemez → ayrı tabloya (s3a://islenmis/iot_karantina)
-2026-12-08 19:38:21,A8-Z10,bolge_bos_duzeltilecek,1221,kayıt,1,bölge sensor_id'den bilinir → boyut tablosundan düzeltilir
-2026-12-08 19:38:32,A10-Z7,delta_v0_yazma_suresi,10.1,s,1,
-2026-12-08 19:38:32,A10-Z4,delta_dosya_sayisi,14,dosya,1,toplam 31.6 MB · ort. 2.26 MB/dosya (birleştirme sonrası)
-2026-12-08 19:38:38,A10-Z7,delta_v1_merge_suresi,5.9,s,1,boş bolge → boyut tablosundan
-2026-12-08 19:38:41,A10-Z7,zaman_yolculugu_v0_bos_bolge,1221,kayıt,1,versionAsOf=0 (düzeltme öncesi)
-2026-12-08 19:38:41,A10-Z7,guncel_v1_bos_bolge,0,kayıt,1,son sürüm (düzeltme sonrası)
-2026-12-08 19:38:43,A8-Z5,temiz_tablo_satir,2989441,satır,1,
-2026-12-08 19:38:44,A7-Z3,anahtar_sensor_id_en_buyuk_pay,0.53,%,1,200 farklı değer
-2026-12-08 19:38:44,A7-Z3,anahtar_sensor_id_en_dolu_bolum_bolu_ort,1.32,oran,1,8 bölümün 8'i dolu (1.00 = mükemmel denge)
-2026-12-08 19:38:45,A7-Z3,anahtar_bolge_en_buyuk_pay,14.55,%,1,7 farklı değer
-2026-12-08 19:38:45,A7-Z3,anahtar_bolge_en_dolu_bolum_bolu_ort,3.43,oran,1,8 bölümün 4'i dolu (1.00 = mükemmel denge)
-2026-12-08 19:38:46,A7-Z3,anahtar_model_en_buyuk_pay,26.84,%,1,5 farklı değer
-2026-12-08 19:38:46,A7-Z3,anahtar_model_en_dolu_bolum_bolu_ort,3.32,oran,1,8 bölümün 4'i dolu (1.00 = mükemmel denge)
-2026-12-08 19:38:47,A7-Z3,anahtar_tarih_en_buyuk_pay,7.14,%,1,14 farklı değer
-2026-12-08 19:38:47,A7-Z3,anahtar_tarih_en_dolu_bolum_bolu_ort,1.71,oran,1,8 bölümün 6'i dolu (1.00 = mükemmel denge)
-2026-12-08 19:38:48,A7-Z3,anahtar_saat_en_buyuk_pay,4.18,%,1,24 farklı değer
-2026-12-08 19:38:48,A7-Z3,anahtar_saat_en_dolu_bolum_bolu_ort,1.66,oran,1,8 bölümün 7'i dolu (1.00 = mükemmel denge)
-2026-12-08 19:38:51,A8-Z10,anomali_toplam,12005,olay,1,titresim > 1.0
-2026-12-08 19:38:54,A8-Z5,join_broadcast_sure,0.22,s,3,0.29 / 0.18 / 0.20
-2026-12-08 19:38:54,A8-Z5,join_sortmerge_sure,0.78,s,3,0.95 / 0.72 / 0.68
-2026-12-08 19:38:56,A8-Z5,t2_sure_shuffle_8,0.45,s,3,0.58 / 0.41 / 0.35
-2026-12-08 19:38:58,A8-Z5,t2_sure_shuffle_200,0.66,s,3,0.68 / 0.67 / 0.62
-2026-12-08 21:04:12,A11-Z8-kart,gonderilen_olay,35053,olay,1,üreticinin sayısı (tekrarlar hariç)
-2026-12-08 21:04:12,A11-Z8-kart,sayima_giren_olay,34792,olay,1,A2 tablosu toplamı
-2026-12-08 21:04:12,A11-Z8-kart,sayima_girmeyen_olay,261,olay,1,%0.74 · kart orani 0.01
-2026-12-08 21:04:14,A11-Z8-kart,anomali_uyarisi,96,sensör-pencere,1,
-2026-12-08 21:04:15,A11-Z8-kart,uyari_gecikmesi_p50,4.5,s,1,Kafka'ya varış → Delta'ya yazılış
-2026-12-08 21:04:15,A11-Z8-kart,uyari_gecikmesi_p95,13.5,s,1,sınır: 30 s (senaryo kartı)
-2026-12-08 21:04:15,A11-Z8-kart,uyari_gecikmesi_max,14.5,s,1,
-2026-12-10 15:20:44,A11-Z8-gec30,gonderilen_olay,34988,olay,1,üreticinin sayısı (tekrarlar hariç)
-2026-12-10 15:20:44,A11-Z8-gec30,sayima_giren_olay,27180,olay,1,A2 tablosu toplamı
-2026-12-10 15:20:44,A11-Z8-gec30,sayima_girmeyen_olay,7808,olay,1,%22.32 · gec orani 0.3
-2026-12-10 15:20:46,A11-Z8-gec30,anomali_uyarisi,82,sensör-pencere,1,
-2026-12-10 15:20:47,A11-Z8-gec30,uyari_gecikmesi_p50,10.2,s,1,Kafka'ya varış → Delta'ya yazılış
-2026-12-10 15:20:47,A11-Z8-gec30,uyari_gecikmesi_p95,17.8,s,1,sınır: 30 s (senaryo kartı)
-2026-12-10 15:20:47,A11-Z8-gec30,uyari_gecikmesi_max,18.5,s,1,
-2026-12-10 15:25:35,A11-Z8-yeniden,gonderilen_olay,29123,olay,1,üreticinin sayısı (tekrarlar hariç)
-2026-12-10 15:25:35,A11-Z8-yeniden,sayima_giren_olay,29123,olay,1,A2 tablosu toplamı
-2026-12-10 15:25:35,A11-Z8-yeniden,sayima_girmeyen_olay,0,olay,1,%0.00 · gec veri 0 - cokme ve yeniden baslatma sonrasi
-2026-12-10 15:25:37,A11-Z8-yeniden,anomali_uyarisi,66,sensör-pencere,1,
-2026-12-10 15:25:38,A11-Z8-yeniden,uyari_gecikmesi_p50,4.4,s,1,Kafka'ya varış → Delta'ya yazılış
-2026-12-10 15:25:38,A11-Z8-yeniden,uyari_gecikmesi_p95,50.8,s,1,sınır: 30 s (senaryo kartı)
-2026-12-10 15:25:38,A11-Z8-yeniden,uyari_gecikmesi_max,52.8,s,1,
-2026-12-10 15:26:06,A10-Z7,atomik_baslangic_satir,2989441,satır,1,hem çıplak Parquet hem Delta
-2026-12-10 15:26:49,A10-Z7,kesinti_sonrasi_parquet,2989441,satır,1,2989441 satır okundu · klasörde 14 dosya kaldı
-2026-12-10 15:26:53,A10-Z7,kesinti_sonrasi_delta,2989441,satır,1,klasörde 14 veri dosyası (commit edilmemiş artıklar dahil)
-2026-12-10 15:40:31,A10-Z7,atomik_baslangic_satir,2989441,satır,1,hem çıplak Parquet hem Delta
-2026-12-10 15:41:31,A10-Z7,kesinti_sonrasi_parquet,-1,satır,1,OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually. · klasörde 2 dosya kaldı
-2026-12-10 15:41:36,A10-Z7,kesinti_sonrasi_delta,2989441,satır,1,klasörde 48 veri dosyası (commit edilmemiş artıklar dahil)
-2026-12-10 15:43:35,A9-Z6,E1_sensor_karti_p50,0.28,ms,1000,
-2026-12-10 15:43:35,A9-Z6,E1_sensor_karti_p99,0.41,ms,1000,sınır 200 ms (senaryo kartı)
-2026-12-10 15:43:36,A9-Z6,E2_bolge_en_sorunlu_5_p50,0.32,ms,1000,
-2026-12-10 15:43:36,A9-Z6,E2_bolge_en_sorunlu_5_p99,0.45,ms,1000,sınır 200 ms (senaryo kartı)
-2026-12-10 15:43:36,A9-Z6,E3_bolge_24_saat_p50,0.36,ms,1000,
-2026-12-10 15:43:36,A9-Z6,E3_bolge_24_saat_p99,0.55,ms,1000,sınır 200 ms (senaryo kartı)
-2026-12-10 15:43:36,A9-Z6,E2_sorgu_plani,IXSCAN,,1,indeks kullanılıyor mu
-2026-12-10 15:49:56,A11-Z8-tepe,gonderilen_olay,116576,olay,1,üreticinin sayısı (tekrarlar hariç)
-2026-12-10 15:49:56,A11-Z8-tepe,sayima_giren_olay,115903,olay,1,A2 tablosu toplamı
-2026-12-10 15:49:56,A11-Z8-tepe,sayima_girmeyen_olay,673,olay,1,%0.58 · tepe yuk 2000/s
-2026-12-10 15:49:58,A11-Z8-tepe,anomali_uyarisi,239,sensör-pencere,1,
-2026-12-10 15:49:58,A11-Z8-tepe,uyari_gecikmesi_p50,14.6,s,1,Kafka'ya varış → Delta'ya yazılış
-2026-12-10 15:49:58,A11-Z8-tepe,uyari_gecikmesi_p95,16.0,s,1,sınır: 30 s (senaryo kartı)
-2026-12-10 15:49:58,A11-Z8-tepe,uyari_gecikmesi_max,16.0,s,1,
-2026-12-10 22:19:42,A6-Z2,ham_json_boyut,430.6,MB,1,14 dosya
-2026-12-10 22:19:42,A6-Z4,ham_json_dosya_sayisi,14,dosya,1,ort. 30.8 MB/dosya
-2026-12-10 22:19:42,A6-Z1,ham_satir_sayisi,3000000,satır,1,
-2026-12-10 22:19:42,A6-Z1,olay_basina_json_bayt,143.5,bayt/olay,1,Z1 ölçek hesabında kullanılır
-2026-12-10 22:19:43,A6-Z10,eksik_alan_sensor_id,605,kayıt,1,
-2026-12-10 22:19:43,A6-Z10,bos_deger_sensor_id,581,kayıt,1,
-2026-12-10 22:19:44,A6-Z10,eksik_alan_bolge,646,kayıt,1,
-2026-12-10 22:19:44,A6-Z10,bos_deger_bolge,576,kayıt,1,
-2026-12-10 22:19:45,A6-Z10,eksik_alan_sicaklik,605,kayıt,1,
-2026-12-10 22:19:45,A6-Z10,bos_deger_sicaklik,567,kayıt,1,
-2026-12-10 22:19:46,A6-Z10,eksik_alan_nem,594,kayıt,1,
-2026-12-10 22:19:46,A6-Z10,bos_deger_nem,571,kayıt,1,
-2026-12-10 22:19:47,A6-Z10,eksik_alan_titresim,597,kayıt,1,
-2026-12-10 22:19:47,A6-Z10,bos_deger_titresim,557,kayıt,1,
-2026-12-10 22:19:48,A6-Z10,kusurlu_kayit_toplam,5899,kayıt,1,%0.197
-2026-12-10 22:19:53,A6-Z10,tekrar_eden_satir,5895,kayıt,1,birebir aynı satırlar (fazla kopya sayısı)
-2026-12-10 22:20:01,A6-Z2,parquet_snappy_boyut,42.1,MB,1,JSON'un %9.8'i · sıkıştırma oranı 10.2x
-2026-12-10 22:20:01,A6-Z4,parquet_snappy_dosya_sayisi,14,dosya,1,ort. 3.01 MB/dosya
-2026-12-10 22:20:01,A6-Z2,parquet_snappy_yazma_suresi,7.8,s,1,
-2026-12-10 22:20:06,A6-Z2,parquet_zstd_boyut,36.6,MB,1,JSON'un %8.5'i · sıkıştırma oranı 11.8x
-2026-12-10 22:20:06,A6-Z4,parquet_zstd_dosya_sayisi,14,dosya,1,ort. 2.61 MB/dosya
-2026-12-10 22:20:06,A6-Z2,parquet_zstd_yazma_suresi,5.2,s,1,
-2026-12-10 22:20:11,A6-Z2,parquet_gzip_boyut,36.5,MB,1,JSON'un %8.5'i · sıkıştırma oranı 11.8x
-2026-12-10 22:20:11,A6-Z4,parquet_gzip_dosya_sayisi,14,dosya,1,ort. 2.61 MB/dosya
-2026-12-10 22:20:11,A6-Z2,parquet_gzip_yazma_suresi,5.0,s,1,
-2026-12-10 22:20:13,A6-Z2,sorgu_suresi_json,0.79,s,3,1.24 / 0.60 / 0.55
-2026-12-10 22:20:14,A6-Z2,sorgu_suresi_parquet_snappy,0.33,s,3,0.46 / 0.29 / 0.26
-2026-12-10 22:20:15,A6-Z2,sorgu_suresi_parquet_zstd,0.22,s,3,0.23 / 0.22 / 0.21
-2026-12-10 22:20:16,A6-Z2,sorgu_suresi_parquet_gzip,0.21,s,3,0.22 / 0.20 / 0.19
-2026-12-10 22:20:19,A6-Z2,tam_tarama_json,1.06,s,3,
-2026-12-10 22:20:19,A6-Z2,tam_tarama_parquet_snappy,0.24,s,3,
-2026-12-10 22:20:44,A8-Z10,atilan_tekrar,5895,kayıt,1,dropDuplicates — aynı olay iki kez yazılmış
-2026-12-10 22:20:47,A8-Z10,karantinaya_alinan,4671,kayıt,1,sensor_id ya da bir ölçüm boş/eksik: tahmin edilemez → ayrı tabloya (s3a://islenmis/iot_karantina)
-2026-12-10 22:20:48,A8-Z10,bolge_bos_duzeltilecek,1219,kayıt,1,bölge sensor_id'den bilinir → boyut tablosundan düzeltilir
-2026-12-10 22:20:59,A10-Z7,delta_v0_yazma_suresi,10.7,s,1,
-2026-12-10 22:20:59,A10-Z4,delta_dosya_sayisi,14,dosya,1,toplam 31.7 MB · ort. 2.26 MB/dosya (birleştirme sonrası)
-2026-12-10 22:21:06,A10-Z7,delta_v1_merge_suresi,6.6,s,1,boş bolge → boyut tablosundan
-2026-12-10 22:21:08,A10-Z7,zaman_yolculugu_v0_bos_bolge,1219,kayıt,1,versionAsOf=0 (düzeltme öncesi)
-2026-12-10 22:21:09,A10-Z7,guncel_v1_bos_bolge,0,kayıt,1,son sürüm (düzeltme sonrası)
-2026-12-10 22:21:11,A8-Z5,temiz_tablo_satir,2989434,satır,1,
-2026-12-10 22:21:12,A7-Z3,anahtar_sensor_id_en_buyuk_pay,0.53,%,1,200 farklı değer
-2026-12-10 22:21:12,A7-Z3,anahtar_sensor_id_en_dolu_bolum_bolu_ort,1.32,oran,1,8 bölümün 8'i dolu (1.00 = mükemmel denge)
-2026-12-10 22:21:13,A7-Z3,anahtar_bolge_en_buyuk_pay,14.55,%,1,7 farklı değer
-2026-12-10 22:21:13,A7-Z3,anahtar_bolge_en_dolu_bolum_bolu_ort,3.43,oran,1,8 bölümün 4'i dolu (1.00 = mükemmel denge)
-2026-12-10 22:21:14,A7-Z3,anahtar_model_en_buyuk_pay,26.84,%,1,5 farklı değer
-2026-12-10 22:21:14,A7-Z3,anahtar_model_en_dolu_bolum_bolu_ort,3.31,oran,1,8 bölümün 4'i dolu (1.00 = mükemmel denge)
-2026-12-10 22:21:16,A7-Z3,anahtar_tarih_en_buyuk_pay,7.14,%,1,14 farklı değer
-2026-12-10 22:21:16,A7-Z3,anahtar_tarih_en_dolu_bolum_bolu_ort,2.29,oran,1,8 bölümün 6'i dolu (1.00 = mükemmel denge)
-2026-12-10 22:21:16,A7-Z3,anahtar_saat_en_buyuk_pay,4.19,%,1,24 farklı değer
-2026-12-10 22:21:16,A7-Z3,anahtar_saat_en_dolu_bolum_bolu_ort,1.67,oran,1,8 bölümün 7'i dolu (1.00 = mükemmel denge)
-2026-12-10 22:21:19,A8-Z10,anomali_toplam,12001,olay,1,titresim > 1.0
-2026-12-10 22:21:23,A8-Z5,join_broadcast_sure,0.26,s,3,0.25 / 0.28 / 0.25
-2026-12-10 22:21:23,A8-Z5,join_sortmerge_sure,0.79,s,3,0.99 / 0.69 / 0.68
-2026-12-10 22:21:24,A8-Z5,t2_sure_shuffle_8,0.35,s,3,0.37 / 0.36 / 0.32
-2026-12-10 22:21:26,A8-Z5,t2_sure_shuffle_200,0.51,s,3,0.57 / 0.48 / 0.48
-2026-12-10 23:54:40,A10-Z7,atomik_baslangic_satir,2989434,satır,1,hem çıplak Parquet hem Delta
-2026-12-10 23:55:28,A10-Z7,kesinti_sonrasi_parquet,-1,satır,1,OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually. · klasörde 4 dosya kaldı
-2026-12-10 23:55:32,A10-Z7,kesinti_sonrasi_delta,2989434,satır,1,klasörde 37 veri dosyası (commit edilmemiş artıklar dahil)
-2026-12-10 23:55:48,A9-Z6,E1_sensor_karti_p50,0.17,ms,1000,
-2026-12-10 23:55:48,A9-Z6,E1_sensor_karti_p99,0.38,ms,1000,sınır 200 ms (senaryo kartı)
-2026-12-10 23:55:48,A9-Z6,E2_bolge_en_sorunlu_5_p50,0.21,ms,1000,
-2026-12-10 23:55:48,A9-Z6,E2_bolge_en_sorunlu_5_p99,0.63,ms,1000,sınır 200 ms (senaryo kartı)
-2026-12-10 23:55:49,A9-Z6,E3_bolge_24_saat_p50,0.25,ms,1000,
-2026-12-10 23:55:49,A9-Z6,E3_bolge_24_saat_p99,0.6,ms,1000,sınır 200 ms (senaryo kartı)
-2026-12-10 23:55:49,A9-Z6,E2_sorgu_plani,IXSCAN,,1,indeks kullanılıyor mu
-2026-12-11 00:02:29,A11-Z8-tepe,gonderilen_olay,116568,olay,1,üreticinin sayısı (tekrarlar hariç)
-2026-12-11 00:02:29,A11-Z8-tepe,sayima_giren_olay,115859,olay,1,A2 tablosu toplamı
-2026-12-11 00:02:29,A11-Z8-tepe,sayima_girmeyen_olay,709,olay,1,%0.61 · tepe yuk 2000/s
-2026-12-11 00:02:31,A11-Z8-tepe,anomali_uyarisi,200,sensör-pencere,1,
-2026-12-11 00:02:31,A11-Z8-tepe,uyari_gecikmesi_p50,9.6,s,1,Kafka'ya varış → Delta'ya yazılış
-2026-12-11 00:02:31,A11-Z8-tepe,uyari_gecikmesi_p95,9.6,s,1,sınır: 30 s (senaryo kartı)
-2026-12-11 00:02:31,A11-Z8-tepe,uyari_gecikmesi_max,9.6,s,1,
-2026-12-11 00:49:37,A11-Z8-gec30,gonderilen_olay,34982,olay,1,üreticinin sayısı (tekrarlar hariç)
-2026-12-11 00:49:37,A11-Z8-gec30,sayima_giren_olay,26442,olay,1,A2 tablosu toplamı
-2026-12-11 00:49:37,A11-Z8-gec30,sayima_girmeyen_olay,8540,olay,1,%24.41 · gec orani 0.3
-2026-12-11 00:49:39,A11-Z8-gec30,anomali_uyarisi,69,sensör-pencere,1,
-2026-12-11 00:49:39,A11-Z8-gec30,uyari_gecikmesi_p50,8.6,s,1,Kafka'ya varış → Delta'ya yazılış
-2026-12-11 00:49:39,A11-Z8-gec30,uyari_gecikmesi_p95,11.9,s,1,sınır: 30 s (senaryo kartı)
-2026-12-11 00:49:39,A11-Z8-gec30,uyari_gecikmesi_max,13.4,s,1,
-2026-12-11 00:58:42,A11-Z8-yeniden,gonderilen_olay,29072,olay,1,üreticinin sayısı (tekrarlar hariç)
-2026-12-11 00:58:42,A11-Z8-yeniden,sayima_giren_olay,29072,olay,1,A2 tablosu toplamı
-2026-12-11 00:58:43,A11-Z8-yeniden,sayima_girmeyen_olay,0,olay,1,%0.00 · gec veri 0 - cokme ve yeniden baslatma sonrasi
-2026-12-11 00:58:45,A11-Z8-yeniden,anomali_uyarisi,63,sensör-pencere,1,
-2026-12-11 00:58:46,A11-Z8-yeniden,uyari_gecikmesi_p50,7.1,s,1,Kafka'ya varış → Delta'ya yazılış
-2026-12-11 00:58:46,A11-Z8-yeniden,uyari_gecikmesi_p95,40.6,s,1,sınır: 30 s (senaryo kartı)
-2026-12-11 00:58:46,A11-Z8-yeniden,uyari_gecikmesi_max,45.6,s,1,
-2026-12-11 00:59:22,A10-Z7,atomik_baslangic_satir,2989434,satır,1,hem çıplak Parquet hem Delta
-2026-12-11 01:01:43,A10-Z7,kesinti_sonrasi_parquet,-1,satır,1,OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually. · klasörde 5 dosya kaldı
-2026-12-11 01:01:47,A10-Z7,kesinti_sonrasi_delta,2989434,satır,1,klasörde 70 veri dosyası (commit edilmemiş artıklar dahil)
+﻿"zaman","adim","olcum","deger","birim","tekrar","not"
+"2026-12-10 22:19:42","A6-Z2","ham_json_boyut","430.6","MB","1","14 dosya"
+"2026-12-10 22:19:42","A6-Z4","ham_json_dosya_sayisi","14","dosya","1","ort. 30.8 MB/dosya"
+"2026-12-10 22:19:42","A6-Z1","ham_satir_sayisi","3000000","satır","1",""
+"2026-12-10 22:19:42","A6-Z1","olay_basina_json_bayt","143.5","bayt/olay","1","Z1 ölçek hesabında kullanılır"
+"2026-12-10 22:19:43","A6-Z10","eksik_alan_sensor_id","605","kayıt","1",""
+"2026-12-10 22:19:43","A6-Z10","bos_deger_sensor_id","581","kayıt","1",""
+"2026-12-10 22:19:44","A6-Z10","eksik_alan_bolge","646","kayıt","1",""
+"2026-12-10 22:19:44","A6-Z10","bos_deger_bolge","576","kayıt","1",""
+"2026-12-10 22:19:45","A6-Z10","eksik_alan_sicaklik","605","kayıt","1",""
+"2026-12-10 22:19:45","A6-Z10","bos_deger_sicaklik","567","kayıt","1",""
+"2026-12-10 22:19:46","A6-Z10","eksik_alan_nem","594","kayıt","1",""
+"2026-12-10 22:19:46","A6-Z10","bos_deger_nem","571","kayıt","1",""
+"2026-12-10 22:19:47","A6-Z10","eksik_alan_titresim","597","kayıt","1",""
+"2026-12-10 22:19:47","A6-Z10","bos_deger_titresim","557","kayıt","1",""
+"2026-12-10 22:19:48","A6-Z10","kusurlu_kayit_toplam","5899","kayıt","1","%0.197"
+"2026-12-10 22:19:53","A6-Z10","tekrar_eden_satir","5895","kayıt","1","birebir aynı satırlar (fazla kopya sayısı)"
+"2026-12-10 22:20:01","A6-Z2","parquet_snappy_boyut","42.1","MB","1","JSON'un %9.8'i · sıkıştırma oranı 10.2x"
+"2026-12-10 22:20:01","A6-Z4","parquet_snappy_dosya_sayisi","14","dosya","1","ort. 3.01 MB/dosya"
+"2026-12-10 22:20:01","A6-Z2","parquet_snappy_yazma_suresi","7.8","s","1",""
+"2026-12-10 22:20:06","A6-Z2","parquet_zstd_boyut","36.6","MB","1","JSON'un %8.5'i · sıkıştırma oranı 11.8x"
+"2026-12-10 22:20:06","A6-Z4","parquet_zstd_dosya_sayisi","14","dosya","1","ort. 2.61 MB/dosya"
+"2026-12-10 22:20:06","A6-Z2","parquet_zstd_yazma_suresi","5.2","s","1",""
+"2026-12-10 22:20:11","A6-Z2","parquet_gzip_boyut","36.5","MB","1","JSON'un %8.5'i · sıkıştırma oranı 11.8x"
+"2026-12-10 22:20:11","A6-Z4","parquet_gzip_dosya_sayisi","14","dosya","1","ort. 2.61 MB/dosya"
+"2026-12-10 22:20:11","A6-Z2","parquet_gzip_yazma_suresi","5.0","s","1",""
+"2026-12-10 22:20:13","A6-Z2","sorgu_suresi_json","0.79","s","3","1.24 / 0.60 / 0.55"
+"2026-12-10 22:20:14","A6-Z2","sorgu_suresi_parquet_snappy","0.33","s","3","0.46 / 0.29 / 0.26"
+"2026-12-10 22:20:15","A6-Z2","sorgu_suresi_parquet_zstd","0.22","s","3","0.23 / 0.22 / 0.21"
+"2026-12-10 22:20:16","A6-Z2","sorgu_suresi_parquet_gzip","0.21","s","3","0.22 / 0.20 / 0.19"
+"2026-12-10 22:20:19","A6-Z2","tam_tarama_json","1.06","s","3",""
+"2026-12-10 22:20:19","A6-Z2","tam_tarama_parquet_snappy","0.24","s","3",""
+"2026-12-10 22:20:44","A8-Z10","atilan_tekrar","5895","kayıt","1","dropDuplicates — aynı olay iki kez yazılmış"
+"2026-12-10 22:20:47","A8-Z10","karantinaya_alinan","4671","kayıt","1","sensor_id ya da bir ölçüm boş/eksik: tahmin edilemez → ayrı tabloya (s3a://islenmis/iot_karantina)"
+"2026-12-10 22:20:48","A8-Z10","bolge_bos_duzeltilecek","1219","kayıt","1","bölge sensor_id'den bilinir → boyut tablosundan düzeltilir"
+"2026-12-10 22:20:59","A10-Z7","delta_v0_yazma_suresi","10.7","s","1",""
+"2026-12-10 22:20:59","A10-Z4","delta_dosya_sayisi","14","dosya","1","toplam 31.7 MB · ort. 2.26 MB/dosya (birleştirme sonrası)"
+"2026-12-10 22:21:06","A10-Z7","delta_v1_merge_suresi","6.6","s","1","boş bolge → boyut tablosundan"
+"2026-12-10 22:21:08","A10-Z7","zaman_yolculugu_v0_bos_bolge","1219","kayıt","1","versionAsOf=0 (düzeltme öncesi)"
+"2026-12-10 22:21:09","A10-Z7","guncel_v1_bos_bolge","0","kayıt","1","son sürüm (düzeltme sonrası)"
+"2026-12-10 22:21:11","A8-Z5","temiz_tablo_satir","2989434","satır","1",""
+"2026-12-10 22:21:12","A7-Z3","anahtar_sensor_id_en_buyuk_pay","0.53","%","1","200 farklı değer"
+"2026-12-10 22:21:12","A7-Z3","anahtar_sensor_id_en_dolu_bolum_bolu_ort","1.32","oran","1","8 bölümün 8'i dolu (1.00 = mükemmel denge)"
+"2026-12-10 22:21:13","A7-Z3","anahtar_bolge_en_buyuk_pay","14.55","%","1","7 farklı değer"
+"2026-12-10 22:21:13","A7-Z3","anahtar_bolge_en_dolu_bolum_bolu_ort","3.43","oran","1","8 bölümün 4'i dolu (1.00 = mükemmel denge)"
+"2026-12-10 22:21:14","A7-Z3","anahtar_model_en_buyuk_pay","26.84","%","1","5 farklı değer"
+"2026-12-10 22:21:14","A7-Z3","anahtar_model_en_dolu_bolum_bolu_ort","3.31","oran","1","8 bölümün 4'i dolu (1.00 = mükemmel denge)"
+"2026-12-10 22:21:16","A7-Z3","anahtar_tarih_en_buyuk_pay","7.14","%","1","14 farklı değer"
+"2026-12-10 22:21:16","A7-Z3","anahtar_tarih_en_dolu_bolum_bolu_ort","2.29","oran","1","8 bölümün 6'i dolu (1.00 = mükemmel denge)"
+"2026-12-10 22:21:16","A7-Z3","anahtar_saat_en_buyuk_pay","4.19","%","1","24 farklı değer"
+"2026-12-10 22:21:16","A7-Z3","anahtar_saat_en_dolu_bolum_bolu_ort","1.67","oran","1","8 bölümün 7'i dolu (1.00 = mükemmel denge)"
+"2026-12-10 22:21:19","A8-Z10","anomali_toplam","12001","olay","1","titresim > 1.0"
+"2026-12-10 22:21:23","A8-Z5","join_broadcast_sure","0.26","s","3","0.25 / 0.28 / 0.25"
+"2026-12-10 22:21:23","A8-Z5","join_sortmerge_sure","0.79","s","3","0.99 / 0.69 / 0.68"
+"2026-12-10 22:21:24","A8-Z5","t2_sure_shuffle_8","0.35","s","3","0.37 / 0.36 / 0.32"
+"2026-12-10 22:21:26","A8-Z5","t2_sure_shuffle_200","0.51","s","3","0.57 / 0.48 / 0.48"
+"2026-12-10 23:54:40","A10-Z7","atomik_baslangic_satir","2989434","satır","1","hem çıplak Parquet hem Delta"
+"2026-12-10 23:55:28","A10-Z7","kesinti_sonrasi_parquet","-1","satır","1","OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually. · klasörde 4 dosya kaldı"
+"2026-12-10 23:55:32","A10-Z7","kesinti_sonrasi_delta","2989434","satır","1","klasörde 37 veri dosyası (commit edilmemiş artıklar dahil)"
+"2026-12-10 23:55:48","A9-Z6","E1_sensor_karti_p50","0.17","ms","1000",""
+"2026-12-10 23:55:48","A9-Z6","E1_sensor_karti_p99","0.38","ms","1000","sınır 200 ms (senaryo kartı)"
+"2026-12-10 23:55:48","A9-Z6","E2_bolge_en_sorunlu_5_p50","0.21","ms","1000",""
+"2026-12-10 23:55:48","A9-Z6","E2_bolge_en_sorunlu_5_p99","0.63","ms","1000","sınır 200 ms (senaryo kartı)"
+"2026-12-10 23:55:49","A9-Z6","E3_bolge_24_saat_p50","0.25","ms","1000",""
+"2026-12-10 23:55:49","A9-Z6","E3_bolge_24_saat_p99","0.6","ms","1000","sınır 200 ms (senaryo kartı)"
+"2026-12-10 23:55:49","A9-Z6","E2_sorgu_plani","IXSCAN","","1","indeks kullanılıyor mu"
+"2026-12-11 00:02:29","A11-Z8-tepe","gonderilen_olay","116568","olay","1","üreticinin sayısı (tekrarlar hariç)"
+"2026-12-11 00:02:29","A11-Z8-tepe","sayima_giren_olay","115859","olay","1","A2 tablosu toplamı"
+"2026-12-11 00:02:29","A11-Z8-tepe","sayima_girmeyen_olay","709","olay","1","%0.61 · tepe yuk 2000/s"
+"2026-12-11 00:02:31","A11-Z8-tepe","anomali_uyarisi","200","sensör-pencere","1",""
+"2026-12-11 00:02:31","A11-Z8-tepe","uyari_gecikmesi_p50","9.6","s","1","Kafka'ya varış → Delta'ya yazılış"
+"2026-12-11 00:02:31","A11-Z8-tepe","uyari_gecikmesi_p95","9.6","s","1","sınır: 30 s (senaryo kartı)"
+"2026-12-11 00:02:31","A11-Z8-tepe","uyari_gecikmesi_max","9.6","s","1",""
+"2026-12-11 00:49:37","A11-Z8-gec30","gonderilen_olay","34982","olay","1","üreticinin sayısı (tekrarlar hariç)"
+"2026-12-11 00:49:37","A11-Z8-gec30","sayima_giren_olay","26442","olay","1","A2 tablosu toplamı"
+"2026-12-11 00:49:37","A11-Z8-gec30","sayima_girmeyen_olay","8540","olay","1","%24.41 · gec orani 0.3"
+"2026-12-11 00:49:39","A11-Z8-gec30","anomali_uyarisi","69","sensör-pencere","1",""
+"2026-12-11 00:49:39","A11-Z8-gec30","uyari_gecikmesi_p50","8.6","s","1","Kafka'ya varış → Delta'ya yazılış"
+"2026-12-11 00:49:39","A11-Z8-gec30","uyari_gecikmesi_p95","11.9","s","1","sınır: 30 s (senaryo kartı)"
+"2026-12-11 00:49:39","A11-Z8-gec30","uyari_gecikmesi_max","13.4","s","1",""
+"2026-12-11 00:58:42","A11-Z8-yeniden","gonderilen_olay","29072","olay","1","üreticinin sayısı (tekrarlar hariç)"
+"2026-12-11 00:58:42","A11-Z8-yeniden","sayima_giren_olay","29072","olay","1","A2 tablosu toplamı"
+"2026-12-11 00:58:43","A11-Z8-yeniden","sayima_girmeyen_olay","0","olay","1","%0.00 · gec veri 0 - cokme ve yeniden baslatma sonrasi"
+"2026-12-11 00:58:45","A11-Z8-yeniden","anomali_uyarisi","63","sensör-pencere","1",""
+"2026-12-11 00:58:46","A11-Z8-yeniden","uyari_gecikmesi_p50","7.1","s","1","Kafka'ya varış → Delta'ya yazılış"
+"2026-12-11 00:58:46","A11-Z8-yeniden","uyari_gecikmesi_p95","40.6","s","1","sınır: 30 s (senaryo kartı)"
+"2026-12-11 00:58:46","A11-Z8-yeniden","uyari_gecikmesi_max","45.6","s","1",""
+"2026-12-11 00:59:22","A10-Z7","atomik_baslangic_satir","2989434","satır","1","hem çıplak Parquet hem Delta"
+"2026-12-11 01:01:43","A10-Z7","kesinti_sonrasi_parquet","-1","satır","1","OKUNAMADI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually. · klasörde 5 dosya kaldı"
+"2026-12-11 01:01:47","A10-Z7","kesinti_sonrasi_delta","2989434","satır","1","klasörde 70 veri dosyası (commit edilmemiş artıklar dahil)"
