@@ -1,0 +1,21 @@
+→ Kafka 'sensorler-g30' · acks=all · idempotent=açık
+→ Kafka 'sensorler-g30' konusuna saniyede ~200 olay · geç oranı 0.3 (en fazla 30 dk) · Ctrl+C ile dur
+  197 olay gönderildi
+  2.139 olay gönderildi
+  4.091 olay gönderildi
+  6.040 olay gönderildi
+  8.171 olay gönderildi
+  10.115 olay gönderildi
+  12.060 olay gönderildi
+  14.008 olay gönderildi
+  16.143 olay gönderildi
+  18.083 olay gönderildi
+  20.029 olay gönderildi
+  22.167 olay gönderildi
+  24.101 olay gönderildi
+  26.044 olay gönderildi
+  28.189 olay gönderildi
+  30.135 olay gönderildi
+  32.078 olay gönderildi
+  34.008 olay gönderildi
+✓ toplam 34.982 olay

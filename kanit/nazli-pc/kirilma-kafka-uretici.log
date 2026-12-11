@@ -1,0 +1,22 @@
+%4|1796946953.328|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+%6|1796946983.520|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 30212ms in state UP)
+%3|1796946983.533|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 1ms in state CONNECT)
+%3|1796946983.808|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1796946992.837|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Temporary failure in name resolution (after 8009ms in state CONNECT)
+%3|1796947019.858|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Temporary failure in name resolution (after 8006ms in state CONNECT, 3 identical error(s) suppressed)
+%3|1796947030.857|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT)
+→ Kafka 'sensorler-kirilma' · acks=all · idempotent=açık
+→ Kafka 'sensorler-kirilma' konusuna saniyede ~200 olay · geç oranı 0.01 (en fazla 30 dk) · Ctrl+C ile dur
+  191 olay gönderildi
+  2.128 olay gönderildi
+  4.070 olay gönderildi
+  6.009 olay gönderildi
+  8.139 olay gönderildi
+  10.088 olay gönderildi
+  12.035 olay gönderildi
+  14.160 olay gönderildi
+  16.096 olay gönderildi
+  18.035 olay gönderildi
+  20.174 olay gönderildi
+  22.120 olay gönderildi
+✓ toplam 23.284 olay
