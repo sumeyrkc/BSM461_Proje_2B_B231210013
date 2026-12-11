@@ -93,7 +93,7 @@ kanit/nazli-pc/       aynı deneylerin ikinci bilgisayarda tekrarı ve README te
 
 ## Yapay zekâ kullanımı
 
-Kodun büyük kısmı Claude (Anthropic) ile yazıldı; `is/sessiz_sensor.py` hazırlanırken ChatGPT'den yararlanıldı. Ayrıntı raporun 12. bölümünde.
+Kodun bir kısmı Claude (Anthropic) ile beraber yazıldı; `is/sessiz_sensor.py` hazırlanırken ChatGPT'den yararlanıldı. Ayrıntı raporun 12. bölümünde.
 
 ## A3 - Canli Sessiz Sensor Takibi
 
